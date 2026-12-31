@@ -5,6 +5,7 @@ import csv
 import json
 import os
 import re
+import time
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -14,6 +15,7 @@ from holdings.parser import parse
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 DUCKDB_PATH = str(ROOT / "data" / "holdings.duckdb")
+ATTEMPTS = 4
 
 TABLES = {
     "filings": """
@@ -107,17 +109,23 @@ def load(raw_dir=RAW_DIR, target="duckdb"):
             accession = filing["accessionNumber"]
             text = (raw_dir / f"{accession}.txt").read_text(encoding="utf-8", errors="replace")
             submission = parse(filing, text)
-            cursor.execute("begin")
-            try:
-                data = ([submission.metadata], submission.rows, submission.rejected)
-                for table, records in zip(TABLES, data, strict=True):
-                    cursor.execute(f"delete from raw.{table} where accession = {placeholder}", [accession])
-                    insert(cursor, target, table, records)
-                    totals[table] += len(records)
-                cursor.execute("commit")
-            except BaseException:
-                cursor.execute("rollback")
-                raise
+            data = ([submission.metadata], submission.rows, submission.rejected)
+            for attempt in range(1, ATTEMPTS + 1):
+                cursor.execute("begin")
+                try:
+                    for table, records in zip(TABLES, data, strict=True):
+                        cursor.execute(f"delete from raw.{table} where accession = {placeholder}", [accession])
+                        insert(cursor, target, table, records)
+                    cursor.execute("commit")
+                    break
+                except BaseException as error:
+                    cursor.execute("rollback")
+                    # A dropped upload is safe to repeat: the filing rolled back whole.
+                    if type(error).__name__ != "OperationalError" or attempt == ATTEMPTS:
+                        raise
+                    time.sleep(5 * attempt)
+            for table, records in zip(TABLES, data, strict=True):
+                totals[table] += len(records)
     return totals
 
 
