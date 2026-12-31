@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.duckdb
+*.duckdb.wal
+data/raw/
+target/
+dbt_packages/
+logs/
+.env*
+*.p8
+.metabase/
+.user.yml
+.pytest_cache/
+.ruff_cache/
+.prefect/
+bi/export/
