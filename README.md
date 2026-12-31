@@ -2,6 +2,10 @@
 
 This warehouse tracks quarterly Form 13F positions reported by a large public pension fund. It reads SEC submissions, keeps the original position rows, and shows how reported holdings, concentration, and individual positions changed from quarter to quarter.
 
+![Power BI report with the latest reported value, the change from the prior quarter, value and top-10 weight by quarter since 1999, holdings by issuer, and filings by reconciliation result](docs/power-bi-report.png)
+
+*The Power BI report, built from the warehouse. The [model, measures, and publishing script](bi/README.md) are in `bi/`.*
+
 ```mermaid
 flowchart LR
     A[SEC catalog and submissions] --> B[Python loader]
