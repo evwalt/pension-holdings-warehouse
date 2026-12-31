@@ -48,7 +48,7 @@ For Snowflake, set `SNOWFLAKE_ACCOUNT`, `SNOWFLAKE_USER`, and `SNOWFLAKE_PRIVATE
 
 ## Data quality
 
-The DuckDB run loaded **147 submissions** covering **111 quarters**. **145** contained holdings, with **559,046 position rows** and **41 quarantined lines** across 10 filings. XML first appeared on 2013-08-07. The effective filing set retained 389,681 source rows, which produced 337,437 fact rows. Of those fact rows, 25,353 aggregate multiple source rows.
+The DuckDB run loaded **147 submissions** covering **111 quarters**. **145** contained holdings, with **559,046 position rows** and **41 quarantined lines** across 10 filings. XML first appeared on 2013-08-07. The effective filing set retained 389,681 source rows, which produced 337,437 fact rows. Of those fact rows, 25,353 aggregate multiple source rows. On 2026-12-31, the full Prefect flow also ran against Snowflake. It loaded all 147 submissions, dbt finished with no errors, and the row counts, reconciliation results, and raw totals matched the DuckDB run.
 
 **127 filings reconciled** (64 exact and 63 within tolerance). **20 did not** (15 count mismatches, one value mismatch, one count and value mismatch, two empty originals, and one missing stated totals). Some text filings contain redacted numeric fields. The 2024-08-14 filing states zero entries and contains 1,167 positions with a matching value total. The 2008-04-28 filing has 4,782 parsed rows against a stated 4,282, with its value within tolerance.
 
