@@ -1,0 +1,34 @@
+Holding value USD = SUM(fact_holding[value_usd])
+
+Portfolio weight =
+DIVIDE(
+    [Holding value USD],
+    CALCULATE(
+        [Holding value USD],
+        REMOVEFILTERS(dim_security),
+        REMOVEFILTERS(dim_issuer),
+        REMOVEFILTERS(fact_holding[put_call])
+    )
+)
+
+Previous quarter value USD =
+VAR CurrentQuarter = SELECTEDVALUE(dim_quarter[quarter_end])
+VAR PreviousQuarter = EOMONTH(CurrentQuarter, -3)
+VAR StableCusips = VALUES(dim_security[cusip])
+RETURN
+    IF(
+        NOT ISBLANK(CurrentQuarter),
+        CALCULATE(
+            [Holding value USD],
+            REMOVEFILTERS(dim_security),
+            TREATAS(StableCusips, dim_security[cusip]),
+            REMOVEFILTERS(dim_quarter),
+            dim_quarter[quarter_end] = PreviousQuarter
+        )
+    )
+
+Quarter change USD =
+VAR Prior = [Previous quarter value USD]
+RETURN IF(NOT ISBLANK(Prior), [Holding value USD] - Prior)
+
+Quarter change percent = DIVIDE([Quarter change USD], [Previous quarter value USD])

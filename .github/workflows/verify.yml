@@ -1,0 +1,22 @@
+name: Verify
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: [self-hosted, holdings-offline]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint when available
+        run: |
+          venv="${HOLDINGS_VENV:?Configure the runner Python environment}"
+          if "$venv/bin/python" -c 'import ruff' 2>/dev/null; then
+            "$venv/bin/python" -m ruff check .
+          elif command -v ruff >/dev/null; then
+            ruff check .
+          fi
+      - name: Pytest and synthetic dbt build
+        env:
+          DBT_SEND_ANONYMOUS_USAGE_STATS: 'false'
+          PREFECT_SERVER_ANALYTICS_ENABLED: 'false'
+        run: '"${HOLDINGS_VENV:?Configure the runner Python environment}/bin/python" -m pytest -q'
