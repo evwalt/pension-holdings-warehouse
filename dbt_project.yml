@@ -1,0 +1,12 @@
+name: pension_holdings
+version: '1.0.0'
+config-version: 2
+profile: pension_holdings
+models:
+  pension_holdings:
+    staging:
+      +materialized: view
+    operational:
+      +materialized: table
+    marts:
+      +materialized: table

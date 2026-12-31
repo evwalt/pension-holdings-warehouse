@@ -1,0 +1,99 @@
+version: 2
+models:
+  - name: stg_filings
+    columns:
+      - name: accession
+        data_tests: [unique, not_null]
+      - name: form
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['13F-HR', '13F-HR/A']
+      - name: value_multiplier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 1000]
+                quote: false
+  - name: stg_holdings
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_filings')
+                field: accession
+      - name: source_format
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['text_tab', 'text_fixed', 'text_legacy', 'xml']
+      - name: share_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['SH', 'PRN']
+              config:
+                severity: warn
+      - name: put_call
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['PUT', 'CALL', 'NONE']
+              config:
+                severity: warn
+  - name: filing_reconciliation
+    columns:
+      - name: accession
+        data_tests: [unique, not_null]
+  - name: effective_filings
+    columns:
+      - name: accession
+        data_tests: [unique, not_null]
+      - name: applied_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['original', 'restatement', 'addition']
+  - name: dim_quarter
+    columns:
+      - name: quarter_end
+        data_tests: [unique, not_null]
+  - name: dim_issuer
+    columns:
+      - name: issuer_key
+        data_tests: [unique, not_null]
+  - name: dim_security
+    columns:
+      - name: security_key
+        data_tests: [unique, not_null]
+      - name: issuer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_issuer')
+                field: issuer_key
+  - name: fact_holding
+    columns:
+      - name: security_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_security')
+                field: security_key
+      - name: issuer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_issuer')
+                field: issuer_key
+      - name: quarter_end
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_quarter')
+                field: quarter_end
