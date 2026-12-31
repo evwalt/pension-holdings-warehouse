@@ -69,19 +69,23 @@ def connect(target):
 def insert(cursor, target, table, records):
     if not records:
         return
-    if target == "duckdb":
-        with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", suffix=".csv") as stream:
-            csv.writer(stream).writerows(records)
-            stream.flush()
+    with NamedTemporaryFile(mode="w", encoding="utf-8", newline="", suffix=".csv") as stream:
+        csv.writer(stream).writerows(records)
+        stream.flush()
+        if target == "duckdb":
             cursor.execute(
                 f"insert into raw.{table} select * from read_csv(?, "
                 "header=false, delim=',', all_varchar=true, sample_size=-1, "
                 "max_line_size=33554432)", [stream.name]
             )
-    else:
-        placeholders = ", ".join(["%s"] * len(records[0]))
-        for index in range(0, len(records), 500):
-            cursor.executemany(f"insert into raw.{table} values ({placeholders})", records[index:index + 500])
+        else:
+            name = Path(stream.name).name
+            cursor.execute(f"put 'file://{stream.name}' @raw.%{table} overwrite=true")
+            cursor.execute(
+                f"copy into raw.{table} from @raw.%{table} files=('{name}.gz') "
+                "file_format=(type=csv field_optionally_enclosed_by='\"' "
+                "escape_unenclosed_field=none) on_error=abort_statement purge=true"
+            )
 
 
 def load(raw_dir=RAW_DIR, target="duckdb"):
