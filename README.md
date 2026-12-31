@@ -21,10 +21,12 @@ flowchart LR
 
 ## Quick start
 
-Use the existing Python 3.12 environment and run from the repository root. Place `filings.json` and the accession-named SEC submission files in `data/raw/`. The catalog is an array with `form`, `filingDate`, `reportDate`, and `accessionNumber` for each submission.
+Requires Python 3.12. Run from the repository root. Place `filings.json` and the accession-named SEC submission files in `data/raw/`. The catalog is an array with `form`, `filingDate`, `reportDate`, and `accessionNumber` for each submission.
 
 ```sh
+python3.12 -m venv .venv
 source .venv/bin/activate
+pip install -r requirements.txt
 export PREFECT_HOME="$PWD/.prefect"
 export PREFECT_SERVER_ANALYTICS_ENABLED=false
 export DBT_SEND_ANONYMOUS_USAGE_STATS=false
