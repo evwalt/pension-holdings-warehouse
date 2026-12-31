@@ -6,6 +6,10 @@ Create SQL questions from the four SQL files in this directory. Set `quarter_end
 
 ## Power BI
 
+`python -m bi.publish_powerbi` creates or updates the semantic model and a one-page report through the Fabric REST API. Set `POWERBI_WORKSPACE_ID` and `POWERBI_TOKEN` (an access token for the Power BI API), and then refresh the model in the workspace. The report shows reported value and top-10 weight for every quarter, holdings by issuer for the latest quarter, and filings by reconciliation result. Position detail starts at 2021-06-30 to keep the import model small.
+
+To build a model by hand with every quarter, use the exports instead.
+
 Run `python -m bi.export` and import the four fact and dimension CSVs in `bi/export/`. Use text for CUSIP and hash keys, Date for quarter fields, Whole Number for counts, and Decimal Number for amounts and weights. Keep CUSIP as text to preserve leading zeroes.
 
 | Dimension (one) | Fact column (many) |
