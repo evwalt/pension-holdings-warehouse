@@ -1,4 +1,4 @@
-# Pension holdings warehouse
+# Pension Holdings Warehouse
 
 This warehouse tracks quarterly Form 13F positions reported by a large public pension fund. It reads SEC submissions, keeps the original position rows, and shows how reported holdings, concentration, and individual positions changed from quarter to quarter.
 
